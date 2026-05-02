@@ -1,0 +1,125 @@
+<%- include("Navbar.ejs") %>
+
+<div class="container mt-4">
+    <div class="row bg-white rounded p-3 shadow">
+        <div class="col-md-12">
+            <h1 class="fw-bold">Education Section</h1>
+        </div>
+    </div>
+
+    <form action="/admin/save_education" method="POST">
+        <div class="row mt-3 bg-white p-4 rounded shadow">
+
+            <!-- Education -->
+            <div class="col-md-6 fw-bold mt-2">
+                <label for="education">Enter Your Education:</label>
+                <input 
+                    class="form-control" 
+                    type="text" 
+                    name="education" 
+                    id="education"
+                    placeholder="Enter Your Education"
+                    required
+                >
+            </div>
+
+            <!-- Start Year -->
+            <div class="col-md-3 fw-bold mt-2">
+                <label for="startYear">Starting Year:</label>
+                <input 
+                    class="form-control" 
+                    type="number" 
+                    name="startYear" 
+                    id="startYear"
+                    placeholder="Start Year"
+                    required
+                >
+            </div>
+
+            <!-- End Year -->
+            <div class="col-md-3 fw-bold mt-2">
+                <label for="endYear">Ending Year:</label>
+                <input 
+                    class="form-control" 
+                    type="number" 
+                    name="endYear" 
+                    id="endYear"
+                    placeholder="End Year"
+                    required
+                >
+            </div>
+
+            <!-- College -->
+            <div class="col-md-12 fw-bold mt-2">
+                <label for="collegeName">Enter Your College Name:</label>
+                <textarea 
+                    class="form-control" 
+                    name="collegeName" 
+                    id="collegeName"
+                    placeholder="Enter Your College Name"
+                    rows="3"
+                    required
+                ></textarea>
+            </div>
+
+            <!-- Submit -->
+            <div class="col-md-12 mt-3 text-center">
+                <button type="submit" class="btn btn-primary">
+                    Submit
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+
+<div class="container">
+
+    <div class="row bg-white p-3 rounded mt-3 shadow-sm">
+        <div class="col-md-12">
+            <h1 class="fw-bold">Education List</h1>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12 bg-white p-3 rounded shadow-sm">
+
+            <table class="table table-bordered table-striped text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Sr.No</th>
+                        <th>Education</th>
+                        <th> Year</th>
+                        <th>College Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <% education_list.map(function(item,i){ %>
+
+                    <tr>
+                        <td><%=i+1%></td>
+                        <td><%=item.education%></td>
+                        <td><%=item.startYear%> - <%=item.endYear%></td>
+                        <td><%=item.collegeName%></td>
+                        <td>
+                            <a href="">
+                                <button class="btn btn-danger"><i class="fa-solid fa-trash"></i></button>
+                            </a>
+                            <a href="">
+                                <button class="btn btn-primary"><i class="fa-solid fa-pen-to-square"></i></button>
+                            </a>
+                        </td>
+                    </tr>
+
+               <%  }) %>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<%- include("Footer.ejs") %>

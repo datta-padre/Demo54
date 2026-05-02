@@ -1,0 +1,98 @@
+<%- include("Navbar.ejs") %>
+
+<div class="container">
+
+    <div class="row bg-white p-3 rounded shadow-sm">
+        <div class="col-md-12">
+            <h1 class="fw-bold">Project Section</h1>
+        </div>
+    </div>
+
+    <form action="/admin/save_project" method="POST" enctype="multipart/form-data">
+        <div class="row p-3 mt-3 bg-white rounded shadow-sm">
+
+            <div class="col-md-4 mb-3">
+                <label>Enter Title:</label>
+                <input class="form-control" type="text" name="title" placeholder="Enter Title" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Upload Image:</label>
+                <input class="form-control" type="file" name="image" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Enter Technology:</label>
+                <input class="form-control" type="text" name="technology" placeholder="e.g. React, Node.js">
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Enter GitHub Link:</label>
+                <input class="form-control" type="url" name="github" placeholder="https://github.com/...">
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Enter Live Link:</label>
+                <input class="form-control" type="url" name="live" placeholder="https://yourproject.com">
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label>Enter Details:</label>
+                <textarea class="form-control" name="details" rows="4" placeholder="Project description"></textarea>
+            </div>
+
+            <div class="col-md-12 text-end">
+                <button class="btn btn-primary">Submit</button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+
+<div class="container">
+    <div class="row bg-white p-3 mt-4 rounded shadow-sm">
+        <div class="col-md-12">
+            <h2 class="fw-bold">Projects List</h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-striped mt-3">
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Title</th>
+                    <th>Technology</th>
+                    <th>GitHub Link</th>
+                    <th>Live Link</th>
+                    <th>Image</th>
+                    <th>Actions</th>
+                </tr>
+
+                <% projects.map(function(item,i){ %>
+
+                <tr>
+                    <td><%= i+1 %></td>
+                    <td><%= item.title %></td>
+                    <td><%= item.technology %></td>
+                    <td><a href="<%= item.github %>" target="_blank">GitHub</a></td>
+                    <td><a href="<%= item.live %>" target="_blank">Live</a></td>
+                    <td>
+                        <img src="/<%= item.image %>" alt="<%= item.title %>" width="100"></td>
+                    <td>
+                        <a href="">
+                            <button class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn btn-sm btn-primary"><i class="fa-solid fa-edit"></i></button>
+                        </a>
+                    </td>
+                </tr>
+
+                <% }) %>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include("Footer.ejs") %>

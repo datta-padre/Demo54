@@ -1,0 +1,35 @@
+<%-include("Navbar.ejs")%>
+
+<div class="container">
+    <div class="row bg-white p-4 rounded shadow-sm">
+        <div class="col-md-12">
+            <h2 class="fw-bold">Contact Messages</h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered mt-4">
+                <tr>
+                    <th>Sr.No</th>
+                    <th>UserName</th>
+                    <th>Email</th>
+                    <th>Message</th>
+                </tr>
+
+                <% contact_messages.map(function(item,i){ %>
+
+                <tr>
+                    <td><%= i+1 %></td>
+                    <td><%= item.username %></td>
+                    <td><%= item.email %></td>
+                    <td><%= item.message %></td>
+                </tr>
+
+                <%}) %> 
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<%-include("Footer.ejs")%>

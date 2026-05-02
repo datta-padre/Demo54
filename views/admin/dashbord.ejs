@@ -1,0 +1,649 @@
+<%-include("Navbar.ejs")%>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus Dashboard | Analytics Section</title>
+    <!-- Google Fonts + Font Awesome 6 + Chart.js CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+
+        /* main dashboard container */
+        .dashboard-wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* header area */
+        .dashboard-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            gap: 16px;
+        }
+
+        .title-section h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c72, #2b4f8c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .title-section p {
+            font-size: 0.9rem;
+            color: #5b6e8c;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-control {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: white;
+            padding: 6px 20px 6px 24px;
+            border-radius: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .live-date {
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: #eef2ff;
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: #1f4a94;
+        }
+
+        .refresh-btn {
+            background: #1e3c72;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .refresh-btn i {
+            font-size: 0.9rem;
+        }
+
+        .refresh-btn:hover {
+            background: #0f2d54;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(30, 60, 114, 0.2);
+        }
+
+        /* Metric Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem 1.2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.25s;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            backdrop-filter: blur(0px);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: #1e3c72;
+            background: #eef2ff;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            margin-bottom: 1rem;
+        }
+
+        .metric-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5b6e8c;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f2d3f;
+            margin: 0.4rem 0 0.2rem;
+            line-height: 1.2;
+        }
+
+        .metric-trend {
+            font-size: 0.75rem;
+            color: #4c9a6e;
+            background: #e6f7ec;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* Charts row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.4rem 1.2rem 1.2rem 1.2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            transition: 0.2s;
+        }
+
+        .chart-card h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e293b;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: auto;
+        }
+
+        canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+
+        /* Recent orders table */
+        .orders-section {
+            background: white;
+            border-radius: 28px;
+            padding: 1.4rem 1.2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .orders-header h3 {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .orders-header i {
+            color: #687e9c;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .orders-table th {
+            text-align: left;
+            padding: 14px 8px 12px 0;
+            font-weight: 600;
+            color: #4c5a6f;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .orders-table td {
+            padding: 14px 8px 14px 0;
+            border-bottom: 1px solid #f0f2f5;
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status-completed {
+            background: #e0f2e9;
+            color: #1f7840;
+        }
+
+        .status-pending {
+            background: #fff0db;
+            color: #c47b2e;
+        }
+
+        .status-shipped {
+            background: #e1ecfe;
+            color: #2c62a5;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #7c8ea0;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 20px 16px;
+            }
+            .metric-value {
+                font-size: 1.6rem;
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            .refresh-control {
+                padding: 4px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <!-- header & refresh -->
+    <div class="dashboard-header">
+        <div class="title-section">
+            <h1><i class="fas fa-chart-line" style="color:#2b4f8c; margin-right: 8px;"></i> Analytics Dashboard</h1>
+            <p><i class="fas fa-database"></i> Real-time overview · smart insights</p>
+        </div>
+        <div class="refresh-control">
+            <span class="live-date" id="currentDate"></span>
+            <button class="refresh-btn" id="refreshDashboardBtn"><i class="fas fa-sync-alt"></i> Refresh Data</button>
+        </div>
+    </div>
+
+    <!-- 4 metric cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="metric-title">Total Revenue</div>
+            <div class="metric-value" id="totalRevenueVal">$0K</div>
+            <span class="metric-trend"><i class="fas fa-arrow-up"></i> +12.3%</span>
+        </div>
+        <div class="metric-card">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <div class="metric-title">Active Users</div>
+            <div class="metric-value" id="totalUsersVal">0</div>
+            <span class="metric-trend"><i class="fas fa-chart-simple"></i> +5.2%</span>
+        </div>
+        <div class="metric-card">
+            <div class="card-icon"><i class="fas fa-shopping-cart"></i></div>
+            <div class="metric-title">Total Orders</div>
+            <div class="metric-value" id="totalOrdersVal">0</div>
+            <span class="metric-trend"><i class="fas fa-arrow-up"></i> +8.1%</span>
+        </div>
+        <div class="metric-card">
+            <div class="card-icon"><i class="fas fa-chart-pie"></i></div>
+            <div class="metric-title">Conversion Rate</div>
+            <div class="metric-value" id="conversionVal">0%</div>
+            <span class="metric-trend"><i class="fas fa-arrow-up"></i> +0.9%</span>
+        </div>
+    </div>
+
+    <!-- charts row -->
+    <div class="charts-row">
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-line" style="color:#2c62a5;"></i> Weekly Revenue Trend</h3>
+            <div class="canvas-wrapper">
+                <canvas id="revenueChart" width="400" height="250" style="max-width:100%; height:auto;"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3><i class="fas fa-user-plus" style="color:#1f7840;"></i> New User Acquisition</h3>
+            <div class="canvas-wrapper">
+                <canvas id="acquisitionChart" width="400" height="250" style="max-width:100%; height:auto;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- recent orders table -->
+    <div class="orders-section">
+        <div class="orders-header">
+            <h3><i class="fas fa-clock"></i> Recent Transactions</h3>
+            <i class="fas fa-ellipsis-h"></i>
+        </div>
+        <div class="table-responsive">
+            <table class="orders-table" id="ordersTableBody">
+                <thead>
+                <tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th></tr>
+                </thead>
+                <tbody id="ordersTableDynamic">
+                    <!-- dynamic rows injected -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-chart-simple"></i> Live dashboard demo — metrics refresh with mock dynamic data
+    </footer>
+</div>
+
+<script>
+    // ---------- GLOBAL CHART REFERENCES ----------
+    let revenueChartInstance = null;
+    let acquisitionChartInstance = null;
+
+    // Helper: format numbers with commas
+    function formatNumber(num) {
+        return num.toLocaleString('en-US');
+    }
+
+    // ---------- MOCK DATA GENERATORS ----------
+    // weekly sales data (in $K)
+    function generateWeeklySales() {
+        return Array.from({ length: 7 }, () => +(Math.random() * 15 + 4.5).toFixed(1)); // range 4.5k - 19.5k
+    }
+
+    // monthly new users (6 months: Jan - Jun)
+    function generateMonthlyUsers() {
+        return Array.from({ length: 6 }, () => Math.floor(Math.random() * 210 + 65)); // 65 - 275
+    }
+
+    // random orders for table
+    const firstNames = ["James", "Emma", "Liam", "Sophia", "Oliver", "Mia", "Ethan", "Isabella", "Noah", "Amelia"];
+    const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez"];
+    const statuses = ["Completed", "Pending", "Shipped"];
+    
+    function getRandomCustomer() {
+        return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+    }
+    
+    function generateRandomOrders(count = 5) {
+        const orders = [];
+        for (let i = 0; i < count; i++) {
+            const id = `INV-${Math.floor(Math.random() * 9000 + 1000)}`;
+            const customer = getRandomCustomer();
+            const amount = +(Math.random() * 540 + 45).toFixed(2);
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+            orders.push({ id, customer, amount, status });
+        }
+        return orders;
+    }
+
+    // random total orders value (independent)
+    function randomTotalOrders() {
+        return Math.floor(Math.random() * 2100 + 580);
+    }
+    
+    function randomConversionRate() {
+        return +(Math.random() * (7.8 - 2.4) + 2.4).toFixed(1);
+    }
+    
+    // update entire dashboard (metrics, charts, orders)
+    function refreshDashboard() {
+        // 1. Generate fresh datasets
+        const freshSales = generateWeeklySales();        // array of 7 numbers (K$)
+        const freshUserAcq = generateMonthlyUsers();    // 6 months new users
+        
+        // 2. Compute total revenue based on sum of weekly sales (in $K)
+        const sumSalesK = freshSales.reduce((acc, val) => acc + val, 0);
+        const totalRevenueFormatted = `$${sumSalesK.toFixed(1)}K`;
+        
+        // 3. Total Users: base 12500 + sum of last 6 months new users
+        const sumNewUsers = freshUserAcq.reduce((acc, val) => acc + val, 0);
+        const totalUsersBase = 12500;
+        const totalUsers = totalUsersBase + sumNewUsers;
+        
+        // 4. Total Orders & Conversion Rate (randomized but fresh)
+        const totalOrdersVal = randomTotalOrders();
+        const conversionRateVal = randomConversionRate();
+        
+        // 5. Update metric cards DOM
+        document.getElementById('totalRevenueVal').innerText = totalRevenueFormatted;
+        document.getElementById('totalUsersVal').innerText = formatNumber(totalUsers);
+        document.getElementById('totalOrdersVal').innerText = formatNumber(totalOrdersVal);
+        document.getElementById('conversionVal').innerText = `${conversionRateVal}%`;
+        
+        // 6. Update Revenue Chart (line chart)
+        if (revenueChartInstance) {
+            revenueChartInstance.data.datasets[0].data = freshSales;
+            revenueChartInstance.update();
+        } else {
+            console.warn("Revenue chart not initialized yet");
+        }
+        
+        // 7. Update Acquisition Chart (bar chart)
+        if (acquisitionChartInstance) {
+            acquisitionChartInstance.data.datasets[0].data = freshUserAcq;
+            acquisitionChartInstance.update();
+        }
+        
+        // 8. Update Recent Orders Table (generate 5 fresh random orders)
+        const newOrders = generateRandomOrders(5);
+        const tableBody = document.getElementById('ordersTableDynamic');
+        if (tableBody) {
+            tableBody.innerHTML = '';
+            newOrders.forEach(order => {
+                const row = document.createElement('tr');
+                // order id
+                const tdId = document.createElement('td');
+                tdId.innerText = order.id;
+                row.appendChild(tdId);
+                // customer name
+                const tdCustomer = document.createElement('td');
+                tdCustomer.innerText = order.customer;
+                row.appendChild(tdCustomer);
+                // amount $
+                const tdAmount = document.createElement('td');
+                tdAmount.innerText = `$${order.amount.toFixed(2)}`;
+                row.appendChild(tdAmount);
+                // status with badge class
+                const tdStatus = document.createElement('td');
+                let statusClass = '';
+                if (order.status === 'Completed') statusClass = 'status-completed';
+                else if (order.status === 'Pending') statusClass = 'status-pending';
+                else if (order.status === 'Shipped') statusClass = 'status-shipped';
+                tdStatus.innerHTML = `<span class="status-badge ${statusClass}">${order.status}</span>`;
+                row.appendChild(tdStatus);
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // subtle animation on cards: add quick pulse effect but just for fun
+        const cards = document.querySelectorAll('.metric-card');
+        cards.forEach(card => {
+            card.style.transform = 'scale(0.99)';
+            setTimeout(() => { card.style.transform = ''; }, 150);
+        });
+    }
+    
+    // ---------- INITIALIZE CHARTS (called once) ----------
+    function initCharts() {
+        const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+        const ctxAcq = document.getElementById('acquisitionChart').getContext('2d');
+        
+        // default initial data (placeholder - will be overwritten by refreshDashboard)
+        const defaultWeekly = [8.2, 10.5, 12.3, 9.8, 14.2, 16.1, 11.7];
+        const defaultMonthly = [142, 189, 210, 176, 225, 198];
+        
+        // Revenue Line Chart
+        revenueChartInstance = new Chart(ctxRevenue, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Revenue ($K)',
+                    data: defaultWeekly,
+                    borderColor: '#2c62a5',
+                    backgroundColor: 'rgba(44, 98, 165, 0.05)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#1e3c72',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.3,
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `$${ctx.raw}K` } },
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Thousands (USD)', font: { size: 10 } }, ticks: { callback: (val) => `$${val}K` } }
+                }
+            }
+        });
+        
+        // Acquisition Bar Chart
+        acquisitionChartInstance = new Chart(ctxAcq, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'New Users',
+                    data: defaultMonthly,
+                    backgroundColor: '#4c9a6e',
+                    borderRadius: 8,
+                    barPercentage: 0.65,
+                    categoryPercentage: 0.8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.raw} users` } },
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'User Count', font: { size: 10 } }, beginAtZero: true, grid: { color: '#eef2f8' } }
+                }
+            }
+        });
+    }
+    
+    // ----- helper: update live date in header -----
+    function updateDateString() {
+        const now = new Date();
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        const formatted = now.toLocaleDateString(undefined, options);
+        document.getElementById('currentDate').innerHTML = `<i class="far fa-calendar-alt"></i> ${formatted}`;
+    }
+    
+    // ----- initial load all random data & charts -----
+    function initialDashboardLoad() {
+        updateDateString();
+        initCharts();        // charts created
+        // first refresh with random data (so charts get realistic datasets)
+        // but need to override the default charts data with fresh random values
+        const freshSales = generateWeeklySales();
+        const freshUserAcq = generateMonthlyUsers();
+        if (revenueChartInstance) revenueChartInstance.data.datasets[0].data = freshSales;
+        if (acquisitionChartInstance) acquisitionChartInstance.data.datasets[0].data = freshUserAcq;
+        
+        // compute metrics manually like refreshDashboard but without duplicating orders logic
+        const sumSalesK = freshSales.reduce((a, b) => a + b, 0);
+        const totalRevenueFormatted = `$${sumSalesK.toFixed(1)}K`;
+        const sumNewUsers = freshUserAcq.reduce((a, b) => a + b, 0);
+        const totalUsers = 12500 + sumNewUsers;
+        const totalOrdersVal = randomTotalOrders();
+        const conversionRateVal = randomConversionRate();
+        
+        document.getElementById('totalRevenueVal').innerText = totalRevenueFormatted;
+        document.getElementById('totalUsersVal').innerText = formatNumber(totalUsers);
+        document.getElementById('totalOrdersVal').innerText = formatNumber(totalOrdersVal);
+        document.getElementById('conversionVal').innerText = `${conversionRateVal}%`;
+        
+        // update charts after setting data
+        if (revenueChartInstance) revenueChartInstance.update();
+        if (acquisitionChartInstance) acquisitionChartInstance.update();
+        
+        // generate orders table
+        const initialOrders = generateRandomOrders(5);
+        const tableBody = document.getElementById('ordersTableDynamic');
+        if (tableBody) {
+            tableBody.innerHTML = '';
+            initialOrders.forEach(order => {
+                const row = document.createElement('tr');
+                const tdId = document.createElement('td'); tdId.innerText = order.id; row.appendChild(tdId);
+                const tdCust = document.createElement('td'); tdCust.innerText = order.customer; row.appendChild(tdCust);
+                const tdAmt = document.createElement('td'); tdAmt.innerText = `$${order.amount.toFixed(2)}`; row.appendChild(tdAmt);
+                const tdStat = document.createElement('td');
+                let statusClass = '';
+                if (order.status === 'Completed') statusClass = 'status-completed';
+                else if (order.status === 'Pending') statusClass = 'status-pending';
+                else if (order.status === 'Shipped') statusClass = 'status-shipped';
+                tdStat.innerHTML = `<span class="status-badge ${statusClass}">${order.status}</span>`;
+                row.appendChild(tdStat);
+                tableBody.appendChild(row);
+            });
+        }
+    }
+    
+    // attach refresh button event
+    document.addEventListener('DOMContentLoaded', () => {
+        initialDashboardLoad();
+        const refreshBtn = document.getElementById('refreshDashboardBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                refreshDashboard();
+                // also update live date (optional, shows fresh timestamp)
+                updateDateString();
+                // subtle indicator on button
+                refreshBtn.style.transform = 'scale(0.96)';
+                setTimeout(() => { refreshBtn.style.transform = ''; }, 180);
+            });
+        }
+    });
+</script>
+</body>
+</html>
+
+<%-include("Footer.ejs")%>
